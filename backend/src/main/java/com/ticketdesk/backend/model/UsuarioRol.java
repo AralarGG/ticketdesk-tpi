@@ -19,7 +19,7 @@ import java.util.UUID;
  * esta tabla lista TODOS los roles habilitados para ese usuario,
  * incluyendo el principal. Antes de agregar un rol nuevo, el service
  * debe chequear que el usuario no lo tenga ya asignado (ver
- * UsuarioRolRepository.existsByUsuarioIdAndRol) — "checking de rol
+ * UsuarioRolRepository.existsByUsuarioIdAndRol): "checking de rol
  * previo" pedido por el tutor.
  */
 @Entity
