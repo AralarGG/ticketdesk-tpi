@@ -145,6 +145,6 @@ Estos casos cubren los criterios de aceptación que todavía no tenían una prue
 | N11 | CA-RF6-05 | Una ventana con la misma hora de inicio y fin da 400 | Aprobado |
 | N12 | CA-RF6-06 | La configuración de otra empresa da 403 | Aprobado |
 | N13 | CA-RF2-06, CA-RF6-03 | Con el módulo de voz deshabilitado, la API da 403 | Aprobado |
-| N14 | CA-RF3-11, CA-RF5-02 | Cierre automático a las 72 horas, con autor "Sistema" | [COMPLETAR] |
-| N15 | CA-RF3-12, CA-RF5-02 | Rebote a Nivel 1 desde Crítico, con autor "Sistema" | [COMPLETAR] |
+| N14 | CA-RF3-11, CA-RF5-02 | Cierre automático a las 72 horas, con autor "Sistema" | Pendiente de ejecución manual |
+| N15 | CA-RF3-12, CA-RF5-02 | Rebote a Nivel 1 desde Crítico, con autor "Sistema" | Pendiente de ejecución manual |
 | N16 | CA-RF2-05 | Sin palabras clave, la sugerencia de voz propone la categoría Consulta | Aprobado |

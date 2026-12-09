@@ -186,8 +186,8 @@ Cambia el estado. Solo se permiten las transiciones del flujo definido:
 
 | Quién | Transiciones permitidas |
 |---|---|
-| Agente o supervisor | `NUEVO` → `ASIGNADO` → `EN_PROGRESO` → (`ESPERANDO_CLIENTE` \| `ESCALADO` \| `RESUELTO`); `ESPERANDO_CLIENTE` → `EN_PROGRESO`; `ESCALADO` → (`EN_PROGRESO` \| `RESUELTO`); `REABIERTO` → `EN_PROGRESO` |
-| Cliente dueño del ticket | `RESUELTO` → `CERRADO` (confirma) \| `REABIERTO` (el problema continúa) |
+| Agente o supervisor | `NUEVO` > `ASIGNADO` > `EN_PROGRESO` > (`ESPERANDO_CLIENTE` \| `ESCALADO` \| `RESUELTO`); `ESPERANDO_CLIENTE` > `EN_PROGRESO`; `ESCALADO` > (`EN_PROGRESO` \| `RESUELTO`); `REABIERTO` > `EN_PROGRESO` |
+| Cliente dueño del ticket | `RESUELTO` > `CERRADO` (confirma) \| `REABIERTO` (el problema continúa) |
 
 El personal de soporte no cierra tickets: el cierre lo confirma el cliente o lo hace el sistema a las 72hs sin respuesta (regla RN6).
 

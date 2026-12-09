@@ -69,7 +69,7 @@ Los nombres de estados, roles y campos siguen el `diccionario-nomenclatura-ticke
 
 ## 4. Flujo: Ticket se escala a un supervisor
 
-**Actor:** Agente de soporte → Supervisor (`ROLE_SUPERVISOR`)
+**Actor:** Agente de soporte > Supervisor (`ROLE_SUPERVISOR`)
 
 1. El agente, trabajando un ticket complejo, determina que no puede resolverlo con su nivel de acceso o conocimiento
 2. Cambia el estado del ticket a `ESCALADO`, indicando un motivo obligatorio (`PATCH /tickets/{id}/estado`)

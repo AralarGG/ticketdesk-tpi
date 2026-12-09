@@ -25,7 +25,7 @@ Guarda qué módulos/opciones del menú base tiene habilitados cada empresa.
 | Campo | Tipo | Descripción |
 |---|---|---|
 | id | UUID / SERIAL (PK) | Identificador |
-| empresa_id | FK → empresas.id | A qué empresa pertenece esta configuración |
+| empresa_id | FK > empresas.id | A qué empresa pertenece esta configuración |
 | modulos_habilitados | JSON/JSONB | Lista de módulos activos, ej: `["facturacion", "categorias_avanzadas"]` |
 | ventana_mantenimiento_inicio | TIME | Hora de inicio de la ventana de mantenimiento diaria |
 | ventana_mantenimiento_fin | TIME | Hora de fin de la ventana de mantenimiento |
@@ -38,7 +38,7 @@ Representa tanto a clientes como a agentes (diferenciados por rol).
 | Campo | Tipo | Descripción |
 |---|---|---|
 | id | UUID / SERIAL (PK) | Identificador único |
-| empresa_id | FK → empresas.id | Empresa a la que pertenece el usuario |
+| empresa_id | FK > empresas.id | Empresa a la que pertenece el usuario |
 | nombre | VARCHAR(150) | Nombre completo |
 | email | VARCHAR(150) | Usado para login. Único en combinación con `empresa_id` (no global), ver "Notas de Diseño" |
 | password_hash | VARCHAR(255) | Contraseña encriptada |
@@ -52,7 +52,7 @@ Corrección pedida por el tutor: el DER original solo permitía un rol fijo por 
 | Campo | Tipo | Descripción |
 |---|---|---|
 | id | UUID / SERIAL (PK) | Identificador único |
-| usuario_id | FK → usuarios.id | A qué usuario pertenece este rol asignado |
+| usuario_id | FK > usuarios.id | A qué usuario pertenece este rol asignado |
 | rol | ENUM('ROLE_USER', 'ROLE_AGENT', 'ROLE_SUPERVISOR', 'ROLE_ADMIN') | Uno de los roles habilitados para ese usuario |
 | fecha_asignacion | TIMESTAMP | Cuándo se le asignó ese rol |
 
@@ -64,15 +64,15 @@ Categorías de tickets. Modelo híbrido: existe un catálogo genérico base (com
 **Corrección de diseño:** originalmente se había definido este modelo híbrido, pero en una revisión anterior se simplificó por error a un catálogo único y global. Se revierte esa simplificación porque quitaba una funcionalidad ya prevista: cada empresa cliente necesita poder adaptar el catálogo a su propio negocio (ej. una farmacia podría necesitar "Consulta sobre receta", algo que no tiene sentido para una empresa de software).
 
 **Cómo queda resuelto:**
-- `empresa_id` **nulo** → categoría genérica, visible para todas las empresas (mantiene la base común útil para reportes generales)
-- `empresa_id` **con valor** → categoría propia, visible solo para esa empresa
+- `empresa_id` **nulo**: categoría genérica, visible para todas las empresas (mantiene la base común útil para reportes generales)
+- `empresa_id` **con valor**: categoría propia, visible solo para esa empresa
 - La combinación (`empresa_id`, `nombre`) es única: una empresa no puede repetir el nombre de una categoría propia
 - Al listar categorías para una empresa, se muestran las genéricas + las propias de esa empresa (nunca las de otra empresa)
 
 | Campo | Tipo | Descripción |
 |---|---|---|
 | id | UUID / SERIAL (PK) | Identificador único |
-| empresa_id | FK → empresas.id (nullable) | Nulo = categoría genérica; con valor = categoría propia de esa empresa |
+| empresa_id | FK > empresas.id (nullable) | Nulo = categoría genérica; con valor = categoría propia de esa empresa |
 | nombre | VARCHAR(100) | Ej: "Bug", "Consulta", "Facturación", "Reclamo de servicio" |
 | descripcion | TEXT | Detalle opcional de la categoría |
 
@@ -82,10 +82,10 @@ Entidad central del sistema.
 | Campo | Tipo | Descripción |
 |---|---|---|
 | id | UUID / SERIAL (PK) | Identificador único |
-| empresa_id | FK → empresas.id | Empresa a la que pertenece el ticket |
-| usuario_id | FK → usuarios.id | Usuario que creó el ticket |
-| agente_id | FK → usuarios.id (nullable) | Agente asignado (nulo hasta que se asigna) |
-| categoria_id | FK → categorias.id | Categoría del ticket |
+| empresa_id | FK > empresas.id | Empresa a la que pertenece el ticket |
+| usuario_id | FK > usuarios.id | Usuario que creó el ticket |
+| agente_id | FK > usuarios.id (nullable) | Agente asignado (nulo hasta que se asigna) |
+| categoria_id | FK > categorias.id | Categoría del ticket |
 | titulo | VARCHAR(200) | Título breve del reclamo |
 | descripcion | TEXT | Detalle completo del problema |
 | canal_origen | ENUM('formulario', 'voz') | Cómo se creó el ticket: manualmente o por mensaje de voz |
@@ -107,8 +107,8 @@ Intercambio de mensajes dentro de un ticket.
 | Campo | Tipo | Descripción |
 |---|---|---|
 | id | UUID / SERIAL (PK) | Identificador único |
-| ticket_id | FK → tickets.id | Ticket al que pertenece |
-| usuario_id | FK → usuarios.id | Autor del comentario (cliente o agente) |
+| ticket_id | FK > tickets.id | Ticket al que pertenece |
+| usuario_id | FK > usuarios.id | Autor del comentario (cliente o agente) |
 | contenido | TEXT | Texto del comentario |
 | fecha | TIMESTAMP | Fecha del comentario |
 
@@ -120,8 +120,8 @@ Fotos u otros archivos asociados a un ticket o comentario.
 | Campo | Tipo | Descripción |
 |---|---|---|
 | id | UUID / SERIAL (PK) | Identificador único |
-| ticket_id | FK → tickets.id | Ticket al que pertenece |
-| comentario_id | FK → comentarios.id (nullable) | Comentario asociado, si corresponde |
+| ticket_id | FK > tickets.id | Ticket al que pertenece |
+| comentario_id | FK > comentarios.id (nullable) | Comentario asociado, si corresponde |
 | url | VARCHAR(500) | URL del archivo en el servicio de almacenamiento (Cloudinary) |
 | tipo | VARCHAR(50) | Tipo de archivo (imagen, etc.) |
 | fecha_subida | TIMESTAMP | Fecha de carga |
@@ -129,7 +129,7 @@ Fotos u otros archivos asociados a un ticket o comentario.
 ### `historial_cambios`
 Corrección pedida por el tutor: reemplaza a la antigua "ticket_history", que solo podía trackear cambios de un Ticket. Esta tabla es **genérica**: registra cambios de cualquier entidad del sistema (Ticket, Usuario, Empresa, ConfiguracionEmpresa, etc.), con la estructura pedida: entidad / campo / valor anterior / valor nuevo.
 
-**Trade-off aceptado:** como `entidad_id` puede apuntar a distintas tablas según el valor de `entidad`, no puede ser una clave foránea tipada como antes (`ticket_id → tickets.id`). Se guarda como UUID simple, sin integridad referencial a nivel de base de datos para ese campo puntual. Se prioriza la generalidad pedida por sobre esa validación automática; la relación con `usuarios` (quién hizo el cambio) sí se mantiene como FK tipada, porque esa tabla es siempre la misma sin importar qué entidad cambió.
+**Trade-off aceptado:** como `entidad_id` puede apuntar a distintas tablas según el valor de `entidad`, no puede ser una clave foránea tipada como antes (`ticket_id > tickets.id`). Se guarda como UUID simple, sin integridad referencial a nivel de base de datos para ese campo puntual. Se prioriza la generalidad pedida por sobre esa validación automática; la relación con `usuarios` (quién hizo el cambio) sí se mantiene como FK tipada, porque esa tabla es siempre la misma sin importar qué entidad cambió.
 
 | Campo | Tipo | Descripción |
 |---|---|---|
@@ -139,7 +139,7 @@ Corrección pedida por el tutor: reemplaza a la antigua "ticket_history", que so
 | campo_modificado | VARCHAR(100) | Nombre del campo que cambió (texto libre, no enum fijo: cada entidad tiene sus propios campos) |
 | valor_anterior | VARCHAR(255) | Valor previo al cambio |
 | valor_nuevo | VARCHAR(255) | Valor posterior al cambio |
-| usuario_id | FK → usuarios.id (nullable) | Quién hizo el cambio; nulo si fue automático (ej. TicketAutoCierreScheduler) |
+| usuario_id | FK > usuarios.id (nullable) | Quién hizo el cambio; nulo si fue automático (ej. TicketAutoCierreScheduler) |
 | motivo | TEXT (nullable) | Motivo del cambio, relevante en escalado, reasignación o reapertura |
 | fecha | TIMESTAMP | Fecha y hora exacta del cambio |
 
@@ -157,7 +157,7 @@ empresas (1) ──── (1) configuracion_empresa
 usuarios (1) ────< (N) tickets            [como creador]
 usuarios (1) ────< (N) tickets            [como agente asignado]
 usuarios (1) ────< (N) comentarios
-usuarios (1) ────< (N) historial_cambios  [quién hizo el cambio; sin FK tipada tickets→historial_cambios, ver "entidad_id" arriba]
+usuarios (1) ────< (N) historial_cambios  [quién hizo el cambio; sin FK tipada tickets>historial_cambios, ver "entidad_id" arriba]
 usuarios (1) ────< (N) usuario_roles      [roles adicionales, incluye el principal]
 
 categorias (1) ────< (N) tickets          [genéricas o propias de una empresa, ver detalle arriba]
