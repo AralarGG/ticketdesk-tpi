@@ -1,0 +1,12 @@
+# Compilados de Maven
+target/
+
+# Variables de entorno locales (nunca se suben)
+.env
+
+# Archivos de editores y sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+*.log
