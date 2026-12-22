@@ -1,11 +1,25 @@
 # TicketDesk - Sistema de Gestión de Tickets de Soporte
 
-## Trabajo Final Integrador - UTN TUPaD
+## Trabajo Integrador Final - UTN TUPaD
+
+**Grupo:** 302-EXCEPCIÓN
 
 **Integrante:**
 - Santiago Raúl Salinas
 
 **Tutor/a:** Gerardo Adrian Herrera
+
+**Año:** 2026
+
+---
+
+## Entrega Final
+
+- **Informe final en PDF:** [`Informe-Final-TicketDesk.pdf`](./docs/Informe-Final-TicketDesk.pdf)
+- **Video de presentación:** https://youtu.be/T_KS56vnb0E
+- **Sistema en línea:** https://ticketdesk-tpi.vercel.app (ver la sección Aplicación en Línea)
+- **Documentación técnica:** carpeta [`/docs`](./docs) (ver la sección Documentación Técnica Completa)
+- **Integrante y tecnologías:** ver el comienzo de este documento y la sección Stack Tecnológico
 
 ---
 
@@ -113,11 +127,13 @@ stateDiagram-v2
 El ciclo de vida de un ticket contempla los estados necesarios para reflejar un caso de uso real: creación, asignación, trabajo activo, posible espera de información, posible escalado, resolución con confirmación del cliente, y cierre.
 
 ```
-nuevo > asignado > en progreso > esperando al cliente > resuelto > cerrado
-                        ↓
-                    escalado
-                        ↓
-                    reabierto (si el cliente no está conforme con la resolución)
+nuevo > asignado > en progreso > resuelto > cerrado
+
+Desde en progreso: esperando al cliente, escalado o resuelto
+Desde esperando al cliente: vuelve a en progreso
+Desde escalado: en progreso o resuelto
+Desde resuelto: cerrado (lo confirma el cliente, o el sistema a las 72 horas) o reabierto (el cliente indica que el problema continúa)
+Desde reabierto: vuelve a en progreso
 ```
 
 - **Nuevo:** el ticket fue creado y aún no fue tomado por ningún agente
@@ -147,14 +163,14 @@ El sistema contempla una **ventana de mantenimiento programada** (horario config
 
 ## Stack Tecnológico
 
-- **Backend:** Java 21 + Spring Boot + JPA - se eligió por ser el stack con el que el equipo ya tiene experiencia previa (TPIs de Programación 3 y Programación IV), lo que reduce la curva de aprendizaje y permite enfocar el tiempo en el diseño del producto
+- **Backend:** Java 21 + Spring Boot + JPA - se eligió por ser el stack con el que ya se tiene experiencia previa (TPIs de Programación 3 y Programación IV), lo que reduce la curva de aprendizaje y permite enfocar el tiempo en el diseño del producto
 - **Frontend:** React + TypeScript - mismo criterio: stack ya trabajado en cursadas anteriores
 - **Base de datos:** PostgreSQL - modelo relacional adecuado dado que las entidades (tickets, usuarios, categorías, comentarios) tienen relaciones bien definidas y consultas que se benefician de integridad referencial
 - **Despliegue:** Backend en Render, Frontend en Vercel y base de datos en Supabase - servicios gratuitos con despliegue continuo desde GitHub, con los tres componentes en línea (ver la sección Aplicación en Línea)
 
 ## Diseño Técnico Previo al Desarrollo
 
-Antes de escribir código, el equipo definió tres aspectos clave de diseño:
+Antes de escribir código, se definieron tres aspectos clave de diseño:
 
 **1. Modelo de datos y relaciones (DER)** Estructura de tablas en PostgreSQL: `usuarios`, `tickets`, `comentarios`, `categorías`, con sus claves foráneas y tipos de datos correspondientes. Se suma una tabla genérica `historial_cambios` para registrar cambios relevantes de cualquier entidad (no solo tickets): quién lo cambió, cuándo, y de qué valor a cuál pasó (esto sostiene el requisito de trazabilidad completa mencionado en el problema). El detalle completo del modelo de datos, con todos los campos de cada tabla, está documentado en [`/docs/DER-ticketdesk.md`](./docs/DER-ticketdesk.md).
 
@@ -166,7 +182,7 @@ Antes de escribir código, el equipo definió tres aspectos clave de diseño:
 
 Un usuario puede tener más de un rol habilitado a la vez (ej. Agente y Supervisor), ver tabla `usuario_roles` en el DER.
 
-**3. Especificación de endpoints y contratos de la API REST** Se define de antemano el diseño de las rutas, los verbos HTTP y la forma exacta del JSON (DTOs) que viaja entre frontend y backend. Esto permite que el equipo de frontend pueda maquetar y mockear datos sin depender de que el backend tenga la lógica terminada, y que el backend sepa con precisión qué datos recibir y devolver en cada endpoint.
+**3. Especificación de endpoints y contratos de la API REST** Se define de antemano el diseño de las rutas, los verbos HTTP y la forma exacta del JSON (DTOs) que viaja entre frontend y backend. Esto permite que el frontend pueda maquetarse y probarse con datos de ejemplo sin depender de que el backend tenga la lógica terminada, y que el backend sepa con precisión qué datos recibir y devolver en cada endpoint.
 
 ## Justificación Técnica de Arquitectura e Invariantes
 
@@ -207,13 +223,15 @@ Toda la documentación de diseño está en `/docs`:
 - [`despliegue-ticketdesk.md`](./docs/despliegue-ticketdesk.md): guía de despliegue en la nube (Vercel, Render y Supabase), variables de entorno y limitaciones del plan gratuito
 - [`pruebas-ticketdesk.md`](./docs/pruebas-ticketdesk.md): casos de prueba ejecutados y sus resultados
 - [`smoke-test.ps1`](./docs/smoke-test.ps1): script de PowerShell que verifica automáticamente el sistema desplegado
-- [`informe-final-ticketdesk.md`](./docs/informe-final-ticketdesk.md): informe final del proyecto
+- [`Informe-Final-TicketDesk.pdf`](./docs/Informe-Final-TicketDesk.pdf): informe final del proyecto
 - [`diccionario-nomenclatura-ticketdesk.md`](./docs/diccionario-nomenclatura-ticketdesk.md): nombres de cada concepto en la base de datos, la API y las pantallas
 - [`casos-de-uso-ticketdesk.md`](./docs/casos-de-uso-ticketdesk.md): 21 casos de uso formales
 - [`criterios-aceptacion-ticketdesk.md`](./docs/criterios-aceptacion-ticketdesk.md): criterios de aceptación de los requerimientos funcionales
 - [`matriz-trazabilidad-ticketdesk.md`](./docs/matriz-trazabilidad-ticketdesk.md): relación entre requerimientos, reglas, casos de uso, endpoints, entidades y pantallas
 - [`diagramas-uml-ticketdesk.md`](./docs/diagramas-uml-ticketdesk.md): diagramas de casos de uso, componentes, actividades, secuencia, despliegue y entidad-relación
 - [`estrategia-pruebas-ticketdesk.md`](./docs/estrategia-pruebas-ticketdesk.md): estrategia de pruebas, validaciones y escenarios de error
+- [`uso-responsable-ia-ticketdesk.md`](./docs/uso-responsable-ia-ticketdesk.md): qué se hizo con la inteligencia artificial en el proyecto y un caso práctico
+- [`plan-futuro-ticketdesk.md`](./docs/plan-futuro-ticketdesk.md): plan de evolución con las funcionalidades que el sistema no incluye y que podría incluir
 - [`smoke-test-ampliado.ps1`](./docs/smoke-test-ampliado.ps1): script con los casos de validación, permisos y errores
 
 ## Aplicación en Línea
@@ -253,7 +271,7 @@ Las tablas las crea el backend al iniciar. El archivo [`docs/schema.sql`](./docs
 Por defecto se usa el usuario `postgres` con contraseña `postgres`; se cambian en `backend/src/main/resources/application.properties`.
 
 ### 3. Iniciar el backend
-Definir las credenciales de Cloudinary como variables de entorno (se encuentran en el panel Dashboard de Cloudinary): `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET`. Luego:
+Definir las credenciales de Cloudinary como variables de entorno (se encuentran en el panel Dashboard de Cloudinary): `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET`. El resto de las variables de entorno del backend están listadas, sin valores, en [`backend/.env.example`](./backend/.env.example); para correr en local alcanza con las de Cloudinary. Luego:
 ```
 cd backend
 mvn spring-boot:run
@@ -283,18 +301,27 @@ Empresa "Empresa Demo", contraseña `Demo1234!` para todos:
 ```
 /backend    > API REST en Spring Boot (controllers, services, repositories, entidades JPA)
 /frontend   > Aplicación React + TypeScript (vistas, componentes, consumo de API)
-/docs       > Informes, esquemas de base de datos y documentación de avances
+/docs       > Informe final en PDF, esquema de la base de datos y documentación de análisis, diseño y pruebas
 ```
 
-Todo el desarrollo se centraliza en este único repositorio, según lo requerido por la cátedra.
+Todo el desarrollo se centraliza en este único repositorio.
 
 ## Estado del Proyecto
 
-Backend y frontend completos, probados de punta a punta y desplegados en la nube; pendientes el informe final y el video. Entrega 3: Arquitectura, Módulos y Reglas de Negocio (correcciones del tutor incorporadas: email único por empresa, categorías híbridas, multi-rol de usuario, historial de cambios generalizado, SLA con nivel Crítico)
+Backend y frontend completos, probados de punta a punta y desplegados en la nube. El informe final en PDF y el video de presentación están enlazados al comienzo de este documento. La defensa oral está prevista para la mesa de febrero.
+
+### Limitaciones conocidas
+
+- **Plan gratuito de los servicios:** Render suspende el backend tras 15 minutos sin uso (la primera consulta tarda entre 2 y 3 minutos) y Supabase pausa la base de datos tras una semana sin actividad.
+- **Dependencias externas:** Cloudinary guarda las fotos y los audios, y la transcripción por voz usa la Web Speech API del navegador, que funciona mejor en Chrome y Edge.
+- **Funcionalidades parciales:** el reclamo formal y el responsable externo existen como campos del modelo, pero no tienen operación ni pantalla. El módulo de facturación es solo un interruptor de ejemplo, sin funciones asociadas.
+- **Pruebas:** no hay pruebas unitarias automatizadas ni pruebas de acceso simultáneo. El cierre automático a las 72 horas y el rebote desde el nivel Crítico están pendientes de verificación manual.
+- **Concurrencia:** no hay control de versiones en los tickets; si dos personas modifican el mismo ticket al mismo tiempo, prevalece la última escritura.
+- **Lo que el sistema no incluye** se describe en [`plan-futuro-ticketdesk.md`](./docs/plan-futuro-ticketdesk.md), con el motivo y lo que haría falta para incorporarlo.
 
 ## Roadmap
 
-- [x] Conformación del equipo y elección de tutor/a
+- [x] Elección de tutor/a y definición del proyecto
 - [x] Definición de arquitectura y modelo de datos (entidades y relaciones)
   - [x] Diseño del modelo de datos y relaciones (DER)
   - [x] Definición de arquitectura de seguridad y roles (JWT)
@@ -302,12 +329,12 @@ Backend y frontend completos, probados de punta a punta y desplegados en la nube
 - [x] Desarrollo del backend (API REST): autenticación (JWT), tickets con máquina de estados, comentarios y adjuntos, categorías, usuarios y roles, configuración por empresa, ventana de mantenimiento y canal de voz
 - [x] Desarrollo del frontend (React + TypeScript): login por empresa, paneles de cliente, agente y administración, alta de tickets por formulario y por voz
 - [x] Despliegue en la nube (Vercel, Render y Supabase)
-- [ ] Informe final y video explicativo
+- [x] Informe final y video explicativo
 - [ ] Defensa oral
 
 ## Roadmap de Evolución del Producto y Justificación
 
-El desarrollo de TicketDesk se estructura en fases incrementales para asegurar un producto funcional desde las primeras etapas, priorizando la estabilidad del núcleo relacional antes de incorporar automatizaciones avanzadas.
+El desarrollo de TicketDesk se estructura en fases incrementales para asegurar un producto funcional desde las primeras etapas, priorizando la estabilidad del núcleo relacional antes de incorporar automatizaciones avanzadas. El plan detallado de ampliaciones, con lo que falta implementar en cada una, está en [`plan-futuro-ticketdesk.md`](./docs/plan-futuro-ticketdesk.md).
 
 - **Fase 1: Núcleo Relacional y Multi-tenant (MVP Base)**
   - **Enfoque:** configuración de la estructura de datos principal (`empresas`, `usuarios`, `tickets`, `comentarios`).
